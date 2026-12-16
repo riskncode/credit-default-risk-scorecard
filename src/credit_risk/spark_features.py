@@ -27,7 +27,7 @@ def _dpd():
 
 
 def bureau_balance_per_loan_spark(bb: DataFrame) -> DataFrame:
-    df = bb.withColumn("DPD", _dpd().cast("double"))
+    df = _nan_to_null(bb).withColumn("DPD", _dpd().cast("double"))
     return df.groupBy("SK_ID_BUREAU").agg(
         F.count(F.lit(1)).alias("BB_MONTHS"),
         F.max("DPD").alias("BB_WORST_DPD"),
@@ -38,11 +38,21 @@ def bureau_balance_per_loan_spark(bb: DataFrame) -> DataFrame:
     )
 
 
+def _nan_to_null(df: DataFrame) -> DataFrame:
+    """Spark keeps float NaN distinct from null and orders NaN above every number, so max() would return NaN.
+    Frames built from pandas carry NaN for missing values; turn them into nulls to match pandas semantics."""
+    floats = [f.name for f in df.schema.fields if f.dataType.typeName() in ("double", "float")]
+    for c in floats:
+        df = df.withColumn(c, F.when(F.isnan(F.col(c)), F.lit(None)).otherwise(F.col(c)))
+    return df
+
+
 def _div(a, b):
     return F.when((b.isNull()) | (b == 0), F.lit(None)).otherwise(a / b)
 
 
 def bureau_features_spark(bureau: DataFrame, bb_loan: DataFrame | None = None) -> DataFrame:
+    bureau = _nan_to_null(bureau)
     active = F.col("CREDIT_ACTIVE") == "Active"
     cc = F.col("CREDIT_TYPE") == "Credit card"
     flag = lambda c: F.sum(F.when(c, 1).otherwise(0))
