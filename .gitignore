@@ -1,0 +1,32 @@
+# Kaggle data is not redistributable: keep it out of the repository
+data/raw/*
+!data/raw/README.md
+data/standin/*.csv
+*.csv.zip
+home-credit-default-risk*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Row-level scored outputs are derived from the Kaggle data: regenerate them, don't publish them
+outputs/tables/dashboard_holdout_scored.csv
+outputs/tables/scored_*.csv

@@ -1,0 +1,16 @@
+name: Feature or modelling idea
+description: A new feature source, model, metric or validation test
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposal
+      description: What should be added, and what question would it answer?
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: How would we verify it?
+      description: A hand-computed case, a parity check, or the metric that should move (Gini, KS, PSI, calibration).

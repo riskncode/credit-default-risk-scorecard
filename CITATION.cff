@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Credit default risk: bureau-enriched scorecard with ML challengers (Home Credit Default Risk)"
+type: software
+authors:
+  - family-names: "Avhad"
+    given-names: "Kartik M."
+version: 1.0.0
+date-released: 2026-12-16
+license: MIT
+keywords:
+  - credit risk
+  - probability of default
+  - credit scorecard
+  - weight of evidence
+  - information value
+  - credit bureau
+  - LightGBM
+  - model validation
+  - PySpark

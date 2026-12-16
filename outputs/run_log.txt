@@ -1,0 +1,14 @@
+[  10.1s] {'application_train': (307511, 122), 'bureau': (1716428, 17), 'bureau_balance': (27299925, 3)}
+[  19.4s] data-quality register: {'PASS': 17, 'WARN': 10, 'INFO': 9}
+[  25.6s] model table (307511, 163)
+[  47.4s] IV computed for 161 characteristics; 36 pass IV + correlation filters
+[  49.8s] scorecard: 16 characteristics
+[  96.1s] GBM best iteration 1422
+[ 102.0s] neural net fitted
+[ 140.8s] bureau-uplift GBM fitted
+[ 167.9s]                     model   gini     ks    auc  brier
+       Logistic scorecard 0.4803 0.3599 0.7402 0.0690
+                 LightGBM 0.5529 0.4147 0.7764 0.0666
+           Neural network 0.5036 0.3784 0.7518 0.0683
+LightGBM (no bureau data) 0.5378 0.4015 0.7689 0.0672
+[ 173.5s] report written

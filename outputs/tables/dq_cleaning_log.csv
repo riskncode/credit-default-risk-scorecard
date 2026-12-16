@@ -1,0 +1,11 @@
+rule,rows_changed
+DAYS_EMPLOYED 365243 -> missing + flag,55374
+CODE_GENDER XNA/Unknown -> missing,4
+NAME_FAMILY_STATUS XNA/Unknown -> missing,2
+"AMT_INCOME_TOTAL capped at 900,000",278
+DAYS_CREDIT_ENDDATE < -100 years -> missing,134
+DAYS_ENDDATE_FACT < -100 years -> missing,1
+AMT_CREDIT_SUM_DEBT < 0 -> 0,8418
+AMT_CREDIT_SUM < 0 -> 0,0
+AMT_CREDIT_SUM_OVERDUE < 0 -> 0,0
+AMT_CREDIT_SUM_LIMIT < 0 -> 0,351

@@ -1,0 +1,37 @@
+table,check,value,threshold,status,detail
+application_train,row count,307511.0,,INFO,122 columns
+application_train,primary key unique,0.0,0,PASS,0 duplicated SK_ID_CURR
+application_train,"target domain {0,1}",0.0,0,PASS,"values outside {0,1}"
+application_train,default rate,0.0807,,INFO,24825 defaults; class imbalance ~1:11
+application_train,columns > 50% missing,41.0,0,WARN,"COMMONAREA_AVG, COMMONAREA_MEDI, COMMONAREA_MODE, NONLIVINGAPARTMENTS_AVG, NONLIVINGAPARTMENTS_MODE, NONLIVINGAPARTMENTS_MEDI ...; kept, missing values get their own WoE bin"
+application_train,constant columns,0.0,0,PASS,
+application_train,DAYS_EMPLOYED sentinel 365243,55374.0,,WARN,"18.0% of rows carry the placeholder (≈1,000 years); recoded to missing + flag"
+application_train,DAYS_EMPLOYED positive (non-sentinel),0.0,0,PASS,"days are counted backwards from application, so must be <= 0"
+application_train,"applicant age in [18, 80]",0.0,0,PASS,age range 20.5-69.1 years
+application_train,AMT_INCOME_TOTAL > 0,0.0,0,PASS,non-positive amounts
+application_train,AMT_CREDIT > 0,0.0,0,PASS,non-positive amounts
+application_train,AMT_ANNUITY > 0,0.0,0,PASS,non-positive amounts
+application_train,AMT_GOODS_PRICE > 0,0.0,0,PASS,non-positive amounts
+application_train,income extreme outliers,3.0,0,WARN,"> 10 × p99.9 (900,000); max 117,000,000; capped at p99.9 for ratios"
+application_train,credit / goods price > 3,6.0,0,WARN,"loan far larger than the financed goods; kept, coarse classing caps their influence"
+application_train,CODE_GENDER = 'XNA',4.0,0,WARN,unknown code; recoded to missing
+application_train,ORGANIZATION_TYPE = 'XNA',55374.0,,INFO,coincides with pensioners/unemployed; kept as its own category
+bureau,row count,1716428.0,,INFO,305811 distinct applicants
+bureau,primary key unique,0.0,0,PASS,duplicated SK_ID_BUREAU
+bureau,applicant coverage,0.8569,,INFO,14.3% of applicants have no bureau record (thin-file segment)
+bureau,rows not linked to a modelled application,0.1463,,INFO,expected: the bureau file also covers the unlabelled test applicants
+bureau,CREDIT_ACTIVE domain,0.0,0,PASS,
+bureau,DAYS_CREDIT in the future,0.0,0,PASS,credit opened after the application date
+bureau,DAYS_CREDIT_ENDDATE < -100 years,134.0,0,WARN,implausible end dates; recoded to missing
+bureau,active loan with an actual end date,1969.0,0,WARN,"status and dates disagree; kept, CREDIT_ACTIVE taken as reported"
+bureau,AMT_CREDIT_SUM_DEBT >= 0,8418.0,0,WARN,negative balances; floored at 0
+bureau,AMT_CREDIT_SUM >= 0,0.0,0,PASS,negative balances; floored at 0
+bureau,AMT_CREDIT_SUM_OVERDUE >= 0,0.0,0,PASS,negative balances; floored at 0
+bureau,AMT_CREDIT_SUM_LIMIT >= 0,351.0,0,WARN,negative balances; floored at 0
+bureau,non-base currency share,0.0008,,INFO,amounts are not FX-converted; impact is small at this share
+bureau_balance,row count,27299925.0,,INFO,817395 distinct bureau loans
+bureau_balance,"(loan, month) unique",0.0,0,PASS,duplicated monthly records
+bureau_balance,STATUS domain,0.0,0,PASS,
+bureau_balance,MONTHS_BALANCE <= 0,0.0,0,PASS,months after application
+bureau_balance,rows without a parent bureau loan,0.1143,0,WARN,referential integrity to bureau.SK_ID_BUREAU; orphans are dropped
+bureau_balance,bureau loans with monthly history,0.4511,,INFO,loans without history get missing payment-behaviour features

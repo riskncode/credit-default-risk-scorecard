@@ -1,0 +1,15 @@
+{
+  "label": "Home Credit Default Risk (Kaggle)",
+  "data_dir": "data/raw",
+  "n_applications": 307511,
+  "n_dev": 215257,
+  "n_holdout": 92254,
+  "n_bureau_loans": 1716428,
+  "n_bureau_months": 27299925,
+  "n_features": 161,
+  "n_scorecard_features": 16,
+  "gbm_best_iteration": 1422,
+  "nn_features": 70,
+  "default_rate": 0.08072881945686496,
+  "runtime_seconds": 167.8
+}
