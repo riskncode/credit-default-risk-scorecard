@@ -7,3 +7,4 @@ matplotlib>=3.7
 markdown>=3.4
 pytest>=7.0
 # optional: pyspark>=3.4 (Spark / Databricks feature pipeline)
+# optional: torch>=2.2 (Transformer on monthly repayment history)

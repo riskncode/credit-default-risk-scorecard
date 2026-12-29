@@ -39,6 +39,35 @@ stability testing → a written model report.
 
 Full write-up: [`reports/model_report.pdf`](reports/model_report.pdf) (also `.html` and `.md`).
 
+## PyTorch extension: Transformer on monthly repayment history
+
+`src/credit_risk/deep.py` reads the last 48 months of each applicant's repayment behaviour (bureau, POS/cash loan and card tables,
+15 channels) with a small masked Transformer encoder (116K parameters, one token per quarter) and fuses it with the 161 application
+and bureau features. Same 92,254-row holdout as above; epochs were chosen on a validation split of the development sample.
+
+| Model | AUC | Gini | KS | Top-decile default capture |
+|---|---|---|---|---|
+| PyTorch MLP, no monthly history (3 seeds) | 0.762 | 0.523 | 0.388 | 34.5% |
+| **PyTorch Transformer on monthly history** (3 seeds) | **0.775** | 0.550 | 0.414 | 36.1% |
+| LightGBM, no monthly history | 0.776 | 0.553 | 0.415 | 35.8% |
+| **LightGBM + 76 aggregates of the same history** | **0.786** | 0.572 | 0.431 | 37.5% |
+| Equal-weight blend of the last model and the Transformer | 0.785 | 0.569 | 0.431 | 37.0% |
+
+* The repayment history is worth +0.013 AUC to the network (95% CI 0.011 to 0.016) and +0.009 to LightGBM (0.007 to 0.012).
+* LightGBM with simple aggregates still beats the Transformer by 0.011 AUC (0.009 to 0.013), and blending the two does not help.
+  LightGBM remains the recommended challenger.
+* Network rows average the logits of 3 seeds. Single Transformer runs score 0.773 to 0.774. Hyperparameters were set once and not
+  tuned on the holdout. Intervals are paired bootstraps over holdout applicants and do not include training randomness.
+* `installments_payments` was not available, so payment timing within a month is not modelled.
+
+```bash
+pip install "torch>=2.2"          # also needs POS_CASH_balance.csv and credit_card_balance.csv in data/raw
+export PYTHONPATH=src
+python scripts/prepare_deep_data.py data/raw outputs/deep_cache        # about 30 s
+python scripts/train_deep.py outputs/deep_cache transformer --seed 42  # also: static, lgbm, lgbm_seq; about 5 min on 2 cores
+python scripts/compare_deep.py outputs/deep_cache outputs/tables
+```
+
 ## What is in the box
 
 | Path | Contents |
@@ -53,7 +82,7 @@ Full write-up: [`reports/model_report.pdf`](reports/model_report.pdf) (also `.ht
 | `src/credit_risk/pipeline.py` | End-to-end run; writes `outputs/tables/*.csv`, `outputs/figures/*.png`, `reports/` |
 | `outputs/tables/dashboard_holdout_scored.csv` | Scored holdout with score bands and segments, ready for a Power BI / Tableau dashboard (generated locally; git-ignored because it is row-level Kaggle data) |
 | `notebooks/credit_risk_walkthrough.ipynb` | Step-by-step walkthrough, executed on the full data |
-| `tests/` | 25 unit tests: bureau aggregation by hand, WoE/IV formula and monotonicity, PSI known values, PDO scaling, points-sum-to-score, Spark parity, end-to-end smoke test |
+| `tests/` | 30 unit tests: bureau aggregation by hand, WoE/IV formula and monotonicity, PSI known values, PDO scaling, points-sum-to-score, Spark parity, end-to-end smoke test |
 
 ## Run it
 
@@ -78,4 +107,4 @@ None of the Home Credit tables has calendar dates (all are days or months relati
 out-of-time test is possible and the holdout is random. The test-population check covers bureau characteristics only;
 supplying `application_test.csv` extends it to the full score.
 TARGET is "payment difficulties", not a Basel 90+ DPD default. No reject inference. The other Home Credit tables
-(previous applications, instalments, card balances) are not used yet.
+(previous applications, instalments) are not used yet; POS/cash and card balances are used only in the PyTorch extension.

@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-30
+
+### Added
+- **PyTorch Transformer** (`deep.py`, `sequences.py`) on 48 months of repayment history, with a fair LightGBM baseline on
+  aggregates of the same history. Holdout AUC: Transformer 0.775, LightGBM with history 0.786, LightGBM without 0.776.
+- 5 tests for the sequences and the network. `torch` is an optional dependency.
+
 ## [1.0.0] - 2026-12-16
 
 First public version.

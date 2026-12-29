@@ -30,3 +30,4 @@ derby.log
 # Row-level scored outputs are derived from the Kaggle data: regenerate them, don't publish them
 outputs/tables/dashboard_holdout_scored.csv
 outputs/tables/scored_*.csv
+outputs/deep_cache/
